@@ -64,7 +64,25 @@
   let idioma = 'es';
   let observador = null;
 
-  function leer() { try { return localStorage.getItem(CLAVE) === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } }
+  // En el landing: ?lang=en|es manda (link de la bio y los correos) y queda guardado; si no, la elección del botón;
+  // si nunca eligió, inglés cuando el navegador no está en español.
+  function leer() {
+    if (!POR_CUENTA) {
+      try {
+        const pedido = new URLSearchParams(location.search).get('lang');
+        if (pedido === 'en' || pedido === 'es') { guardar(pedido); return pedido; }
+      } catch (e) { /* URL rara: sigue con lo guardado */ }
+    }
+    try {
+      const guardado = localStorage.getItem(CLAVE);
+      if (guardado === 'en' || guardado === 'es') return guardado;
+    } catch (e) { /* sin almacenamiento */ }
+    if (POR_CUENTA) return 'es';
+    // Los buscadores (Google entra con navegador en inglés) siguen viendo el original en español.
+    if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent || '')) return 'es';
+    const delNavegador = String((navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase();
+    return delNavegador.startsWith('es') ? 'es' : 'en';
+  }
   function guardar(v) { try { localStorage.setItem(CLAVE, v); } catch (e) { /* sin almacenamiento: solo esta vista */ } }
   function dic() { return (window.ECO_EN && typeof window.ECO_EN === 'object') ? window.ECO_EN : {}; }
 
