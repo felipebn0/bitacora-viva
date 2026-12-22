@@ -69,7 +69,7 @@ const ok = (c, m) => { if (c) { pasaron++; console.log('OK  - ' + m); } else { f
   ok(c.to[0] === 'maria@ejemplo.com' && c.from === 'Eco <hola@mieco.app>', 'va al correo de la persona, desde el remitente de Eco');
   ok(/bienvenida/i.test(c.subject) && /primera historia/i.test(c.subject), 'el asunto da la bienvenida y habla de la primera historia');
   ok(/Hola, Maria\./.test(c.html), 'saluda por su primer nombre');
-  ok(/Presiona el círculo/.test(c.html) && /Cuéntale con tu voz/.test(c.html) && /queda guardada/.test(c.html), 'explica cómo funciona en tres pasos');
+  ok(/Abre Eco y toca el círculo/.test(c.html) && /Responde hablando/.test(c.html) && /Toca «Fin»/.test(c.html) && /queda guardada/.test(c.html), 'explica cómo funciona en tres pasos');
   const href = c.html.match(/href="([^"]+)"/)[1];
   ok(href === 'https://mieco.app/app.html', 'el botón lleva a la app en mieco.app aunque PUBLIC_BASE_URL venga mal pegada');
   ok(/Contar mi primera historia/.test(c.html) && /bgcolor="#4F5D3A"/.test(c.html), 'el botón pide contar la primera historia y tiene fondo que Outlook respeta');

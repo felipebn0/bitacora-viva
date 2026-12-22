@@ -15,15 +15,16 @@ function baseUrl() {
 const TEXTOS = {
   es: {
     asunto: 'Te damos la bienvenida a Eco: cuenta tu primera historia',
-    previa: 'Solo necesitas tu voz. Tu primera historia toma unos 5 minutos.',
+    previa: 'Solo necesitas tu voz. Con 5 minutos basta para tu primera historia.',
     saludo: (n) => (n ? `Hola, ${n}. Qué bueno tenerte en Eco.` : 'Qué bueno tenerte en Eco.'),
     intro: 'Eco guarda las historias de tu vida y de tu familia, con tu propia voz. No tienes que escribir nada: Eco te hace preguntas y tú solo cuentas.',
-    titulo: 'Así funciona, en 3 pasos',
+    titulo: 'Abre Eco y toca el círculo.',
     pasos: [
-      ['Presiona el círculo.', 'Eco te saluda y te hace una pregunta en voz alta.'],
-      ['Cuéntale con tu voz.', 'Habla con calma, a tu ritmo. No hay respuestas correctas. Si quieres parar, vuelves a tocar el círculo.'],
-      ['Tu historia queda guardada.', 'Con lo que cuentes, Eco arma tu árbol familiar y, cuando quieras, un libro con tus recuerdos que puedes escuchar y compartir.'],
+      'Escucha la pregunta.',
+      'Responde hablando, como en la sobremesa.',
+      'Toca «Fin» cuando quieras terminar.',
     ],
+    cierre: 'Con 5 minutos basta. Tu primera historia queda guardada con tu voz.',
     empezarTitulo: '¿Por dónde empiezo?',
     empezar: 'No te preocupes: solo ingresa y aprieta el botón. No necesitas preparar nada. Eco se encarga de guiarte para que cuentes tus propias historias tal y como las recuerdas. Es como hablar con un amigo.',
     empezarCierre: 'Eco pregunta, tú solo respondes.',
@@ -34,15 +35,16 @@ const TEXTOS = {
   },
   en: {
     asunto: 'Welcome to Eco: tell your first story',
-    previa: 'All you need is your voice. Your first story takes about 5 minutes.',
+    previa: 'All you need is your voice. Five minutes is enough for your first story.',
     saludo: (n) => (n ? `Hi, ${n}. We're glad you're here.` : "We're glad you're here."),
     intro: "Eco keeps the stories of your life and your family, in your own voice. You don't have to write anything: Eco asks you questions and you just tell.",
-    titulo: 'How it works, in 3 steps',
+    titulo: 'Open Eco and tap the circle.',
     pasos: [
-      ['Press the circle.', 'Eco greets you and asks you a question out loud.'],
-      ['Answer with your voice.', 'Speak calmly, at your own pace. There are no right answers. If you want to stop, tap the circle again.'],
-      ['Your story is saved.', "With what you tell, Eco builds your family tree and, whenever you want, a book of your memories that you can listen to and share."],
+      'Listen to the question.',
+      "Answer out loud, like you're chatting after dinner.",
+      'Tap “End” when you want to finish.',
     ],
+    cierre: 'Five minutes is enough. Your first story is saved in your own voice.',
     empezarTitulo: 'Where do I start?',
     empezar: "Don't worry: just log in and press the button. You don't need to prepare anything. Eco guides you so you can tell your own stories just the way you remember them. It's like talking to a friend.",
     empezarCierre: 'Eco asks, you just answer.',
@@ -59,12 +61,12 @@ function correoDeBienvenida({ nombre, idioma }) {
   const n = escapar(primerNombre(nombre));
   const fuente = 'font-family:Georgia,\'Times New Roman\',serif';
   const sans = 'font-family:Arial,Helvetica,sans-serif';
-  const pasos = t.pasos.map(([titulo, texto], i) => `
+  const pasos = t.pasos.map((paso, i) => `
         <tr>
           <td width="44" valign="top" style="padding:0 0 16px 0">
             <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td width="34" height="34" align="center" bgcolor="#4F5D3A" style="background-color:#4F5D3A;border-radius:17px;${sans};font-size:16px;font-weight:bold;color:#ffffff;line-height:34px">${i + 1}</td></tr></table>
           </td>
-          <td valign="top" style="padding:0 0 16px 0;${sans};font-size:16px;line-height:24px;color:#302D25"><strong>${escapar(titulo)}</strong> ${escapar(texto)}</td>
+          <td valign="top" style="padding:0 0 16px 0;${sans};font-size:16px;line-height:24px;color:#302D25"><strong>${escapar(paso)}</strong></td>
         </tr>`).join('');
   const html = `<!doctype html>
 <html lang="${idioma === 'en' ? 'en' : 'es'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapar(t.asunto)}</title></head>
@@ -79,6 +81,7 @@ function correoDeBienvenida({ nombre, idioma }) {
       <h2 style="margin:0 0 16px 0;${fuente};font-size:20px;line-height:26px;color:#293D30">${escapar(t.titulo)}</h2>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${pasos}
       </table>
+      <p style="margin:0 0 22px 0;${sans};font-size:16px;line-height:24px;color:#302D25">${escapar(t.cierre)}</p>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 28px 0"><tr>
         <td width="6" bgcolor="#B7791F" style="background-color:#B7791F;border-radius:3px">&nbsp;</td>
         <td bgcolor="#EDF0E5" style="background-color:#EDF0E5;border-radius:0 12px 12px 0;padding:20px 22px">
@@ -96,8 +99,8 @@ function correoDeBienvenida({ nombre, idioma }) {
 </td></tr></table>
 </body></html>`;
   const texto = [
-    t.saludo(primerNombre(nombre)), '', t.intro, '', t.titulo + ':',
-    ...t.pasos.map(([a, b], i) => `${i + 1}. ${a} ${b}`), '', t.empezarTitulo, t.empezar, t.empezarCierre, '',
+    t.saludo(primerNombre(nombre)), '', t.intro, '', t.titulo,
+    ...t.pasos.map((paso, i) => `${i + 1}. ${paso}`), t.cierre, '', t.empezarTitulo, t.empezar, t.empezarCierre, '',
     `${t.boton}: ${enlace}`, '', t.nota, '', t.ayuda,
   ].join('\n');
   return { subject: t.asunto, html, text: texto };
